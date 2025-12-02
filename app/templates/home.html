@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Micro-Consultant – AI Business Document Generator</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      overflow-x: hidden;
+    }
+    .container {
+      max-width: 1200px;
+      width: 100%;
+      animation: fadeInUp 0.8s ease-out;
+    }
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .hero {
+      text-align: center;
+      color: white;
+      margin-bottom: 3rem;
+    }
+    .hero h1 {
+      font-size: 4rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: inline-block;
+    }
+    .hero .subtitle {
+      font-size: 1.5rem;
+      margin-bottom: 2rem;
+      opacity: 0.95;
+      font-weight: 300;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+    .feature-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+      color: inherit;
+    }
+    .feature-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+      background: rgba(255, 255, 255, 1);
+    }
+    .feature-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+    .feature-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: #1e293b;
+    }
+    .feature-card p {
+      color: #64748b;
+      line-height: 1.6;
+    }
+    .cta-button {
+      display: inline-block;
+      padding: 1.2rem 3rem;
+      background: white;
+      color: #667eea;
+      font-size: 1.2rem;
+      font-weight: 700;
+      border-radius: 50px;
+      text-decoration: none;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+      margin-top: 2rem;
+    }
+    .cta-button:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+    }
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      margin: 3rem 0;
+      flex-wrap: wrap;
+    }
+    .stat {
+      text-align: center;
+      color: white;
+    }
+    .stat-number {
+      font-size: 3rem;
+      font-weight: 800;
+      display: block;
+    }
+    .stat-label {
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+    @media (max-width: 768px) {
+      .hero h1 {
+        font-size: 2.5rem;
+      }
+      .hero .subtitle {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <h1 style="background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; display: inline-block;">
+        ✨ Micro-Consultant
+      </h1>
+      <p class="subtitle">AI-Powered Business Document Generator</p>
+      <p style="font-size: 1.1rem; opacity: 0.9; max-width: 600px; margin: 0 auto;">
+        Transform your business description into professional documents in seconds.
+        Generate SOPs, handbooks, training manuals, policies, and business plans with AI.
+      </p>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-number">5</span>
+        <span class="stat-label">Document Types</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">20+</span>
+        <span class="stat-label">Subtypes</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">100%</span>
+        <span class="stat-label">Free & Private</span>
+      </div>
+    </div>
+
+    <div class="features-grid">
+      <a href="/app?type=sop" class="feature-card">
+        <div class="feature-icon">📋</div>
+        <h3>Standard Operating Procedures</h3>
+        <p>Create detailed SOPs with checklists, scripts, and workflows for any business process.</p>
+      </a>
+      <a href="/app?type=handbook" class="feature-card">
+        <div class="feature-icon">📖</div>
+        <h3>Employee Handbooks</h3>
+        <p>Generate comprehensive handbooks covering policies, procedures, culture, and guidelines.</p>
+      </a>
+      <a href="/app?type=training" class="feature-card">
+        <div class="feature-icon">🎓</div>
+        <h3>Training Manuals</h3>
+        <p>Build training materials with learning objectives, exercises, and assessment criteria.</p>
+      </a>
+      <a href="/app?type=policy" class="feature-card">
+        <div class="feature-icon">📜</div>
+        <h3>Policy Documents</h3>
+        <p>Create clear policy documents with definitions, procedures, and compliance requirements.</p>
+      </a>
+      <a href="/app?type=plan" class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Business Plans</h3>
+        <p>Develop strategic plans with goals, market analysis, timelines, and success metrics.</p>
+      </a>
+      <a href="/app" class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <h3>RAG-Powered</h3>
+        <p>Uses your business documents to generate context-aware, personalized content.</p>
+      </a>
+    </div>
+
+    <div style="text-align: center;">
+      <a href="/app" class="cta-button">🚀 Get Started →</a>
+    </div>
+  </div>
+</body>
+</html>
+

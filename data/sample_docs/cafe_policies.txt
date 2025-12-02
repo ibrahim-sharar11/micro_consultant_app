@@ -1,0 +1,10 @@
+Bluebird Coffee - Basic Policies
+
+- Always greet customers within 5 seconds of entering the cafe.
+- Priority is order accuracy, then speed.
+- Staff should wear clean aprons and name tags.
+- Baristas must follow food safety guidelines, including regular hand washing
+  and sanitizing shared surfaces every 30 minutes.
+- Opening staff should arrive 30 minutes before opening time to set up equipment.
+- Closing staff are responsible for cleaning the espresso machine, restocking,
+  counting the till, and locking all doors.

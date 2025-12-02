@@ -1,0 +1,14 @@
+Our cafe, Bluebird Coffee, serves the following items:
+
+- Espresso
+- Americano
+- Cappuccino
+- Latte
+- Mocha
+- Drip coffee
+- Croissants
+- Muffins
+- Cookies
+
+We are open from 8:00 AM to 6:00 PM, Monday through Saturday.
+We have 3 baristas on shift during peak hours and 1 closer in the evening.

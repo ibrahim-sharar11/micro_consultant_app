@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Micro-Consultant – AI SOP Generator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background-attachment: fixed;
+      margin: 0;
+      padding: 2rem 1rem;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      will-change: transform;
+    }
+    .container {
+      max-width: 900px;
+      width: 100%;
+      animation: fadeInUp 0.6s ease-out;
+    }
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      padding: 3rem;
+      position: relative;
+      overflow: hidden;
+      transform: translateZ(0);
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #4facfe);
+      background-size: 200% 100%;
+      animation: gradientShift 3s ease infinite;
+    }
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+    p.subtitle {
+      margin-top: 0.5rem;
+      color: #64748b;
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: #374151;
+    }
+    textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      padding: 1rem;
+      font-family: inherit;
+      font-size: 1rem;
+      resize: vertical;
+      min-height: 140px;
+      transition: all 0.3s ease;
+      background: #fafbfc;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+    select {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      font-size: 1rem;
+      background: #fafbfc;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    select:focus {
+      outline: none;
+      border-color: #667eea;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+    button {
+      margin-top: 1.5rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      font-weight: 600;
+      font-size: 1.05rem;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+    button:hover::before {
+      left: 100%;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+    }
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .field {
+      margin-top: 1.25rem;
+    }
+    .loading {
+      display: none;
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border: 2px solid #bae6fd;
+      text-align: center;
+      animation: fadeIn 0.3s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .loading.active {
+      display: block;
+    }
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(79, 70, 229, 0.3);
+      border-radius: 50%;
+      border-top-color: #4f46e5;
+      animation: spin 0.8s linear infinite;
+      margin-right: 0.5rem;
+      vertical-align: middle;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .char-count {
+      font-size: 0.75rem;
+      color: #6b7280;
+      text-align: right;
+      margin-top: 0.25rem;
+    }
+    .char-count.warning {
+      color: #f59e0b;
+    }
+    .char-count.error {
+      color: #ef4444;
+    }
+    .success {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 0.75rem;
+      background: #f0fdf4;
+      color: #166534;
+      font-size: 0.9rem;
+      border: 1px solid #bbf7d0;
+    }
+    .keyboard-hint {
+      font-size: 0.7rem;
+      color: #9ca3af;
+      margin-top: 0.25rem;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+    .pill {
+      background: linear-gradient(135deg, #f0f4ff 0%, #e8edff 100%);
+      border-radius: 999px;
+      padding: 0.4rem 0.9rem;
+      border: 1px solid rgba(102, 126, 234, 0.2);
+      transition: all 0.2s ease;
+      cursor: default;
+    }
+    .pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15);
+    }
+    .error {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 0.75rem;
+      background: #fef2f2;
+      color: #991b1b;
+      font-size: 0.9rem;
+      border: 1px solid #fee2e2;
+    }
+    .result-card {
+      margin-top: 2rem;
+      padding: 3rem;
+      border-radius: 20px;
+      background: white;
+      border: 2px solid #e2e8f0;
+      max-height: 700px;
+      overflow: auto;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 1rem;
+      line-height: 1.8;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      animation: slideIn 0.5s ease-out;
+      position: relative;
+    }
+    .result-card h1, .result-card h2, .result-card h3 {
+      color: #1e293b;
+      margin-top: 1.5rem;
+      margin-bottom: 0.75rem;
+      font-weight: 700;
+    }
+    .result-card h1 {
+      font-size: 2rem;
+      border-bottom: 3px solid #667eea;
+      padding-bottom: 0.5rem;
+    }
+    .result-card h2 {
+      font-size: 1.5rem;
+      color: #667eea;
+    }
+    .result-card h3 {
+      font-size: 1.25rem;
+      color: #475569;
+    }
+    .result-card ul, .result-card ol {
+      margin: 1rem 0;
+      padding-left: 2rem;
+    }
+    .result-card li {
+      margin: 0.5rem 0;
+    }
+    .result-card strong {
+      color: #1e293b;
+      font-weight: 600;
+    }
+    .result-card code {
+      background: #f1f5f9;
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9em;
+    }
+    .result-card blockquote {
+      border-left: 4px solid #667eea;
+      padding-left: 1rem;
+      margin: 1rem 0;
+      color: #475569;
+      font-style: italic;
+    }
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .result-card::-webkit-scrollbar {
+      width: 8px;
+    }
+    .result-card::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .result-card::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .result-card::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.8rem;
+      font-size: 0.75rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      font-weight: 600;
+      margin-left: 0.5rem;
+      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .footer {
+      margin-top: 2rem;
+      font-size: 0.78rem;
+      color: #9ca3af;
+      text-align: center;
+    }
+    @media (max-width: 640px) {
+      .card {
+        padding: 1.5rem 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 2px solid #e2e8f0;">
+        <h1 style="margin: 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 2rem; font-weight: 800; letter-spacing: -0.02em;">
+          ✨ Micro-Consultant
+          <span class="badge">Beta</span>
+        </h1>
+        <a href="/" onmouseover="this.style.background='rgba(102, 126, 234, 0.2)'" onmouseout="this.style.background='rgba(102, 126, 234, 0.1)'" style="color: #667eea; text-decoration: none; font-weight: 600; padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.2s; background: rgba(102, 126, 234, 0.1);">
+          ← Home
+        </a>
+      </div>
+      <p class="subtitle">
+        Transform your business description into professional documents. 
+        Generate SOPs, handbooks, training manuals, policies, and business plans in seconds.
+      </p>
+
+      <form method="post" action="/generate" id="sop-form">
+        <div class="field">
+          <label for="business_description">Business description</label>
+          <textarea id="business_description" name="business_description" placeholder="Example: I run a small specialty coffee shop with 3 staff, open 8am–6pm, focusing on takeout drinks and pastries." maxlength="2000">{{ business_description }}</textarea>
+          <div class="char-count" id="char-count">0 / 2000 characters</div>
+          <div class="pill-row">
+            <span class="pill">Coffee shop</span>
+            <span class="pill">Salon</span>
+            <span class="pill">Freelance practice</span>
+            <span class="pill">Auto repair</span>
+          </div>
+          <div class="keyboard-hint">Press Ctrl+Enter (Cmd+Enter on Mac) to submit</div>
+        </div>
+
+        <div class="field">
+          <label for="document_type">Document Type</label>
+          <select id="document_type" name="document_type" onchange="updateSubtypeOptions()">
+            <option value="sop" {% if document_type == "sop" %}selected{% endif %}>📋 Standard Operating Procedure (SOP)</option>
+            <option value="handbook" {% if document_type == "handbook" %}selected{% endif %}>📖 Employee Handbook</option>
+            <option value="training" {% if document_type == "training" %}selected{% endif %}>🎓 Training Manual</option>
+            <option value="policy" {% if document_type == "policy" %}selected{% endif %}>📜 Policy Document</option>
+            <option value="plan" {% if document_type == "plan" %}selected{% endif %}>📊 Business Plan</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="doc_subtype">Document Subtype</label>
+          <select id="doc_subtype" name="doc_subtype">
+            <!-- Options will be populated by JavaScript based on document type -->
+            <option value="general" {% if doc_subtype == "general" %}selected{% endif %}>General (recommended)</option>
+          </select>
+        </div>
+
+        <div class="field" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div>
+            <label for="tone">Tone</label>
+            <select id="tone" name="tone" style="width: 100%;">
+              <option value="professional" {% if tone == "professional" or not tone %}selected{% endif %}>Professional</option>
+              <option value="friendly" {% if tone == "friendly" %}selected{% endif %}>Friendly</option>
+              <option value="formal" {% if tone == "formal" %}selected{% endif %}>Formal</option>
+              <option value="casual" {% if tone == "casual" %}selected{% endif %}>Casual</option>
+            </select>
+          </div>
+          <div>
+            <label for="length">Length</label>
+            <select id="length" name="length" style="width: 100%;">
+              <option value="concise" {% if length == "concise" %}selected{% endif %}>Concise</option>
+              <option value="standard" {% if length == "standard" or not length %}selected{% endif %}>Standard</option>
+              <option value="detailed" {% if length == "detailed" %}selected{% endif %}>Detailed</option>
+              <option value="comprehensive" {% if length == "comprehensive" %}selected{% endif %}>Comprehensive</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>
+            <input type="checkbox" id="include_examples" name="include_examples" {% if include_examples == "on" %}checked{% endif %} style="margin-right: 0.5rem;">
+            Include examples and templates
+          </label>
+        </div>
+
+        <button type="submit" id="submit-btn">
+          <span id="btn-text">Generate Document</span>
+          <span id="btn-icon" style="font-size: 1.1rem;">✨</span>
+        </button>
+      </form>
+
+      <div class="loading" id="loading">
+        <span class="spinner"></span>
+        <span id="loading-text">Generating your document... This may take a few seconds.</span>
+      </div>
+
+      {% if error %}
+        <div class="error">
+          {{ error }}
+        </div>
+      {% endif %}
+
+      {% if result and not error %}
+        <div class="success" style="display: none;" id="success-msg">
+          ✓ Document generated successfully!
+        </div>
+      {% endif %}
+
+      {% if result %}
+        <div class="result-header" style="margin-top: 2rem; padding: 1.5rem; background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h2 style="margin: 0; color: #1e293b; font-size: 1.5rem;">✨ Document Generated</h2>
+            <p style="margin: 0.25rem 0 0 0; color: #64748b; font-size: 0.9rem;">Your document is ready!</p>
+          </div>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <button id="copy-btn" onclick="copyToClipboard(event)" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 0.75rem 1.5rem; border: none; border-radius: 10px; color: white; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);">
+              📋 Copy
+            </button>
+            <div style="position: relative; display: inline-block;">
+              <button onclick="showDownloadMenu()" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); padding: 0.75rem 1.5rem; border: none; border-radius: 10px; color: white; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);">
+                💾 Download ▼
+              </button>
+              <div id="download-menu" style="display: none; position: absolute; top: 100%; left: 0; margin-top: 0.5rem; background: white; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 1000; min-width: 200px; overflow: hidden;">
+                <button onclick="downloadAs('txt')" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='white'" style="width: 100%; padding: 0.75rem 1.5rem; border: none; background: white; text-align: left; cursor: pointer; transition: all 0.2s; font-weight: 600; color: #1e293b;">
+                  📄 Download as TXT
+                </button>
+                <button onclick="downloadAs('pdf')" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='white'" style="width: 100%; padding: 0.75rem 1.5rem; border: none; background: white; text-align: left; cursor: pointer; transition: all 0.2s; font-weight: 600; color: #1e293b; border-top: 1px solid #e2e8f0;">
+                  📕 Download as PDF
+                </button>
+                <button onclick="downloadAs('docx')" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='white'" style="width: 100%; padding: 0.75rem 1.5rem; border: none; background: white; text-align: left; cursor: pointer; transition: all 0.2s; font-weight: 600; color: #1e293b; border-top: 1px solid #e2e8f0;">
+                  📘 Download as Word (.docx)
+                </button>
+              </div>
+            </div>
+            <button onclick="printDocument()" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); padding: 0.75rem 1.5rem; border: none; border-radius: 10px; color: white; font-weight: 600; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);">
+              🖨️ Print
+            </button>
+          </div>
+        </div>
+        <div class="result-card" id="result-content">
+{{ result }}
+        </div>
+      {% endif %}
+
+      <div class="footer">
+        This is a demo prototype. Always review SOPs with a human before using them in your business.
+      </div>
+    </div>
+  </div>
+  <script>
+    // Character counter
+    const textarea = document.getElementById('business_description');
+    const charCount = document.getElementById('char-count');
+    const maxChars = 2000;
+
+    function updateCharCount() {
+      const length = textarea.value.length;
+      charCount.textContent = `${length} / ${maxChars} characters`;
+      charCount.className = 'char-count';
+      if (length > maxChars * 0.9) {
+        charCount.classList.add('warning');
+      }
+      if (length > maxChars) {
+        charCount.classList.add('error');
+      }
+    }
+
+    textarea.addEventListener('input', updateCharCount);
+    updateCharCount();
+
+    // Loading state
+    const form = document.getElementById('sop-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const loading = document.getElementById('loading');
+    const btnText = document.getElementById('btn-text');
+    const btnIcon = document.getElementById('btn-icon');
+
+    form.addEventListener('submit', function(e) {
+      const description = textarea.value.trim();
+      if (!description) {
+        e.preventDefault();
+        return;
+      }
+
+      // Show loading state
+      submitBtn.disabled = true;
+      btnText.textContent = 'Generating...';
+      btnIcon.textContent = '⏳';
+      loading.classList.add('active');
+      
+      // Update loading text based on document type
+      const docType = document.getElementById('document_type').value;
+      const docTypeNames = {
+        sop: 'SOP',
+        handbook: 'Employee Handbook',
+        training: 'Training Manual',
+        policy: 'Policy Document',
+        plan: 'Business Plan'
+      };
+      document.getElementById('loading-text').textContent = 
+        `Generating your ${docTypeNames[docType] || 'document'}... This may take a few seconds.`;
+      
+      // Scroll to loading indicator
+      setTimeout(() => {
+        loading.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 100);
+    });
+
+    // Keyboard shortcut: Ctrl+Enter or Cmd+Enter to submit
+    textarea.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        if (!submitBtn.disabled && textarea.value.trim()) {
+          form.submit();
+        }
+      }
+    });
+
+    // Show success message if result exists
+    {% if result and not error %}
+    const successMsg = document.getElementById('success-msg');
+    if (successMsg) {
+      successMsg.style.display = 'block';
+      setTimeout(() => {
+        successMsg.style.opacity = '0';
+        successMsg.style.transition = 'opacity 0.5s';
+        setTimeout(() => successMsg.style.display = 'none', 500);
+      }, 3000);
+    }
+    {% endif %}
+
+    // Auto-focus textarea on page load
+    if (!textarea.value) {
+      textarea.focus();
+    }
+
+    // Update subtype options based on document type
+    function updateSubtypeOptions() {
+      const docType = document.getElementById('document_type').value;
+      const subtypeSelect = document.getElementById('doc_subtype');
+      const currentValue = subtypeSelect.value; // Preserve current selection
+      subtypeSelect.innerHTML = '';
+      
+      const options = {
+        sop: [
+          {value: 'general', text: 'General (recommended)'},
+          {value: 'opening_closing', text: 'Opening & Closing'},
+          {value: 'hiring', text: 'Hiring & Onboarding'},
+          {value: 'customer_service', text: 'Customer Service'},
+          {value: 'training', text: 'Staff Training'}
+        ],
+        handbook: [
+          {value: 'general', text: 'Complete Handbook'},
+          {value: 'policies', text: 'Policies Only'},
+          {value: 'procedures', text: 'Procedures Only'},
+          {value: 'culture', text: 'Company Culture'}
+        ],
+        training: [
+          {value: 'general', text: 'Complete Manual'},
+          {value: 'onboarding', text: 'New Employee Onboarding'},
+          {value: 'skills', text: 'Skills Training'},
+          {value: 'safety', text: 'Safety Training'}
+        ],
+        policy: [
+          {value: 'general', text: 'General Policies'},
+          {value: 'hr', text: 'HR Policies'},
+          {value: 'safety', text: 'Safety Policies'},
+          {value: 'compliance', text: 'Compliance Policies'}
+        ],
+        plan: [
+          {value: 'general', text: 'Complete Business Plan'},
+          {value: 'marketing', text: 'Marketing Plan'},
+          {value: 'operations', text: 'Operations Plan'},
+          {value: 'financial', text: 'Financial Plan'}
+        ]
+      };
+      
+      const currentOptions = options[docType] || options.sop;
+      let foundCurrent = false;
+      currentOptions.forEach(opt => {
+        const option = document.createElement('option');
+        option.value = opt.value;
+        option.textContent = opt.text;
+        // Preserve selection if it exists in new options, otherwise select first
+        if (opt.value === currentValue) {
+          option.selected = true;
+          foundCurrent = true;
+        }
+        subtypeSelect.appendChild(option);
+      });
+      
+      // If current value not found, select first option
+      if (!foundCurrent && currentOptions.length > 0) {
+        subtypeSelect.value = currentOptions[0].value;
+      }
+    }
+    
+    // Set up event listener and call on page load
+    const documentTypeSelect = document.getElementById('document_type');
+    documentTypeSelect.addEventListener('change', updateSubtypeOptions);
+    
+    // Call on page load to set correct subtypes based on initial document type
+    updateSubtypeOptions();
+
+    // Copy to clipboard
+    function copyToClipboard(event) {
+      const resultContent = document.getElementById('result-content');
+      if (!resultContent) {
+        alert('No content to copy.');
+        return;
+      }
+      
+      // Get text content - try innerText first, then textContent
+      const text = resultContent.innerText || resultContent.textContent || '';
+      
+      if (!text.trim()) {
+        alert('No content to copy.');
+        return;
+      }
+      
+      // Use Clipboard API if available, otherwise fallback
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          const btn = event ? event.target : document.getElementById('copy-btn');
+          if (btn) {
+            const originalText = btn.textContent || btn.innerText;
+            btn.textContent = '✓ Copied!';
+            btn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+            setTimeout(() => {
+              btn.textContent = originalText;
+              btn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+            }, 2000);
+          }
+        }).catch(err => {
+          // Fallback to manual copy
+          fallbackCopyTextToClipboard(text);
+        });
+      } else {
+        // Fallback for browsers without Clipboard API
+        fallbackCopyTextToClipboard(text);
+      }
+    }
+    
+    // Fallback copy function
+    function fallbackCopyTextToClipboard(text) {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-999999px';
+      textArea.style.top = '-999999px';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      
+      try {
+        const successful = document.execCommand('copy');
+        if (successful) {
+          const btn = document.getElementById('copy-btn');
+          if (btn) {
+            const originalText = btn.textContent || btn.innerText;
+            btn.textContent = '✓ Copied!';
+            setTimeout(() => {
+              btn.textContent = originalText;
+            }, 2000);
+          }
+        } else {
+          alert('Copy failed. Please select the text and copy manually (Ctrl+C).');
+        }
+      } catch (err) {
+        alert('Copy not supported. Please select the text and copy manually (Ctrl+C).');
+      }
+      
+      document.body.removeChild(textArea);
+    }
+
+    // Show/hide download menu
+    function showDownloadMenu() {
+      const menu = document.getElementById('download-menu');
+      menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+    }
+
+    // Close download menu when clicking outside
+    document.addEventListener('click', function(event) {
+      const menu = document.getElementById('download-menu');
+      const button = event.target.closest('button');
+      if (menu && !menu.contains(event.target) && button && !button.textContent.includes('Download')) {
+        menu.style.display = 'none';
+      }
+    });
+
+    // Download in specified format
+    function downloadAs(format) {
+      const resultContent = document.getElementById('result-content');
+      const text = resultContent.innerText || resultContent.textContent;
+      const docType = document.getElementById('document_type').value;
+      
+      // Close menu
+      document.getElementById('download-menu').style.display = 'none';
+      
+      // Create form and submit
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = `/download/${format}`;
+      
+      const contentInput = document.createElement('input');
+      contentInput.type = 'hidden';
+      contentInput.name = 'content';
+      contentInput.value = text;
+      
+      const typeInput = document.createElement('input');
+      typeInput.type = 'hidden';
+      typeInput.name = 'document_type';
+      typeInput.value = docType;
+      
+      form.appendChild(contentInput);
+      form.appendChild(typeInput);
+      document.body.appendChild(form);
+      form.submit();
+      document.body.removeChild(form);
+    }
+
+    // Print document
+    function printDocument() {
+      const resultContent = document.getElementById('result-content');
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>Print Document</title>
+            <style>
+              body { font-family: system-ui, sans-serif; padding: 2rem; line-height: 1.6; }
+              h1, h2, h3 { color: #1e293b; }
+              h1 { border-bottom: 3px solid #667eea; padding-bottom: 0.5rem; }
+            </style>
+          </head>
+          <body>
+            ${resultContent.innerHTML}
+          </body>
+        </html>
+      `);
+      printWindow.document.close();
+      printWindow.print();
+    }
+
+    // Format markdown-like text in result
+    function formatResult() {
+      const resultContent = document.getElementById('result-content');
+      if (!resultContent) return;
+      
+      let html = resultContent.textContent || resultContent.innerText;
+      
+      // Convert markdown-style headers
+      html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+      html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+      html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+      
+      // Convert bold
+      html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      
+      // Convert lists
+      html = html.replace(/^[\*\-] (.+)$/gm, '<li>$1</li>');
+      html = html.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+      
+      // Convert numbered lists
+      html = html.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+      
+      // Preserve line breaks
+      html = html.replace(/\n/g, '<br>');
+      
+      resultContent.innerHTML = html;
+    }
+
+    // Run formatting when page loads with result
+    {% if result %}
+    window.addEventListener('DOMContentLoaded', formatResult);
+    {% endif %}
+  </script>
+</body>
+</html>
