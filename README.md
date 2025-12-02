@@ -181,7 +181,7 @@ micro_consultant_app/
 
 ## Deliverables
 
-- **Video Demo**: [YouTube Video Link](https://youtube.com/watch?v=YOUR_VIDEO_ID) *(Replace YOUR_VIDEO_ID with your actual video ID)*
+- **Video Demo**: [YouTube Video - Micro-Consultant Demo](https://youtu.be/b3IKw-28htc)
   - 5-6 minute demo showing: problem statement, live demo, RAG implementation, and test results
 - **Tech Note**: `TECH_NOTE.md` - 1-page technical note (architecture, guardrails, eval method, known limits)
 
