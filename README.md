@@ -6,6 +6,12 @@ A minimal LLM-powered web app that generates business documents (SOPs, handbooks
 
 Built for a class assignment demonstrating end-to-end LLM application development with RAG.
 
+## Author Information
+
+- **Name**: Ibrahim Sharar
+- **Student Number**: 100753058
+- **Email**: ibrahim.sharar@ontariotechu.net
+
 ## Assignment Requirements
 
 ✅ **Core Feature**: End-to-end LLM flow to generate business documents  
